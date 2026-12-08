@@ -1,0 +1,6 @@
+requests
+Pillow>=11.3
+piexif
+loguru
+python-dateutil
+KEY_VALUE @ git+https://github.com/emesh0606/KEY_VALUE.git@master

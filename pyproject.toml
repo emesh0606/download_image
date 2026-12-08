@@ -1,0 +1,30 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "download-image"
+version = "0.1.0"
+description = "画像をダウンロードし、リサイズ・EXIF整理(GPS削除/日時設定)・AVIF/JPEG変換して保存する"
+readme = "README.md"
+license = "MIT"
+license-files = ["LICENSE"]
+requires-python = ">=3.10"
+dependencies = [
+    "requests",
+    "Pillow>=11.3",
+    "piexif",
+    "loguru",
+    "python-dateutil",
+    "KEY_VALUE @ git+https://github.com/emesh0606/KEY_VALUE.git@master",
+]
+
+[project.optional-dependencies]
+test = ["pytest"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+pythonpath = ["src"]

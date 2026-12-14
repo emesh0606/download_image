@@ -32,12 +32,14 @@ def _make(path, size=(40, 20), mode="RGB", color="blue"):
 # ---- to_exif_datetime: 日時文字列 -> datetime の変換 ----
 def test_iso_adds_9_hours(proc):
     # ISO形式(末尾Z=UTC)は日本時間にするため +9時間される
-    assert proc.to_exif_datetime("2026-10-12T00:00:00.000Z") == datetime(2026, 10, 12, 9, 0)
+    assert proc.to_exif_datetime(
+        "2026-10-12T00:00:00.000Z") == datetime(2026, 10, 12, 9, 0)
 
 
 def test_non_iso_unchanged(proc):
     # ISO形式でない文字列は、時刻をずらさずそのままパースされる
-    assert proc.to_exif_datetime("2026-10-12 08:30:00") == datetime(2026, 10, 12, 8, 30)
+    assert proc.to_exif_datetime(
+        "2026-10-12 08:30:00") == datetime(2026, 10, 12, 8, 30)
 
 
 def test_unparsable_returns_now(proc):
@@ -116,7 +118,8 @@ def test_is_small_false_skips_resize(tmp_path):
     # is_small=False なら、上限を超えていても縮小しない
     p = ImageProcessor(max_pixels=100)
     src = _make(tmp_path / "big.png", size=(200, 100))
-    p.process(src, output_path=tmp_path / "o.jpg", is_small=False, format="JPG")
+    p.process(src, output_path=tmp_path / "o.jpg",
+              is_small=False, format="JPG")
     assert p.size == (200, 100)
 
 
@@ -136,7 +139,8 @@ def test_rgba_composited_on_white(proc, tmp_path):
 def test_unknown_format_returns_none(proc, tmp_path):
     # 未対応の保存形式(AVIF/JPG以外)を指定したら None
     src = _make(tmp_path / "a.png")
-    assert proc.process(src, output_path=tmp_path / "o.x", format="BMP") is None
+    assert proc.process(src, output_path=tmp_path /
+                        "o.x", format="BMP") is None
 
 
 @pytest.mark.skipif(not features.check("avif"), reason="Pillow without AVIF")
@@ -155,3 +159,23 @@ def test_file_delete(proc, tmp_path):
     proc.process(src, output_path=tmp_path / "o.jpg", format="JPG")
     proc.file_delete()
     assert not src.exists()
+
+
+def test_make_folder(proc, tmp_path):
+    from pathlib import Path
+    import uuid
+    import tempfile
+
+    # 完全に透明な画像(JPEGは透過を持てない)
+    src = tmp_path / "t.png"
+    u = uuid.uuid4()
+    Image.new("RGBA", (10, 10), (0, 0, 0, 0)).save(src)
+
+    # テスト用フォルダを作る
+    with tempfile.TemporaryDirectory() as tmp_dir:
+        tmp_path = Path(tmp_dir) / u.hex
+        out = tmp_path / "o.jpg"
+
+        # 作るかどうかをテスト
+        proc.process(src, output_path=out, format="JPG")
+        assert out.is_file()

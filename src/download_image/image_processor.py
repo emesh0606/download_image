@@ -99,6 +99,26 @@ class ImageProcessor:
         self.input_path = ""
         self.size = (0, 0)
 
+    @staticmethod
+    def _ensure_dir_for(path: Path) -> Path:
+        """渡されたパスに対して、必要なフォルダを無ければ作成する。
+
+        Args:
+            path: ファイルパスまたはフォルダパス
+
+        Returns:
+            作成（または既存）したフォルダのPath
+        """
+
+        # すでに実在するなら、推測せずに実体で判定する
+        if path.is_dir():
+            return path
+
+        # suffix は ".avif" のような拡張子。空文字なら拡張子なしとみなす
+        target_dir: Path = path.parent if path.suffix else path
+        target_dir.mkdir(parents=True, exist_ok=True)
+        return target_dir
+
     def process(
         self,
         input_path: str | Path,
@@ -136,6 +156,9 @@ class ImageProcessor:
         else:
             output_path = Path(output_path)
 
+        # フォルダを作成する
+        self._ensure_dir_for(output_path)
+
         # 処理対象の拡張子チェック（画像以外はそのまま返す）
         suffix = input_path.suffix.lower()
         if suffix not in {'.jpg', '.jpeg', '.png', '.webp'}:
@@ -143,6 +166,7 @@ class ImageProcessor:
 
         try:
             with Image.open(input_path) as img:
+
                 # スマホの縦写真はEXIFの向きタグで回転を表現していることが多い。
                 # ここでピクセルを実際に回転させ、w と h が正しい向きになるようにする
                 img = ImageOps.exif_transpose(img)

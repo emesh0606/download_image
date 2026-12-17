@@ -179,3 +179,14 @@ def test_make_folder(proc, tmp_path):
         # 作るかどうかをテスト
         proc.process(src, output_path=out, format="JPG")
         assert out.is_file()
+
+
+def test_make_folder2(proc, tmp_path):
+
+    # 完全に透明な画像(JPEGは透過を持てない)
+    src = tmp_path / "t.png"
+    Image.new("RGBA", (10, 10), (0, 0, 0, 0)).save(src)
+
+    # 作るかどうかをテスト
+    proc.process(src, format="JPG")
+    assert src.is_file()
